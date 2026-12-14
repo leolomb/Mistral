@@ -12,8 +12,9 @@ Modèle linéaire (type ICARE / Rankine) :
 
 L'élévation de la surface libre est retrouvée a posteriori : eta = -(U/g) dphi/dx.
 
-Conventions : écoulement uniforme U selon +x, navire fixe, sillage vers les x
-croissants, z vers le haut, surface libre au repos z = 0, carène sous z = 0.
+Conventions : axe x vers l'amont (le navire avance vers +x, l'écoulement relatif
+est selon -x et le sillage s'étend vers les x décroissants), axe y vers bâbord,
+z vers le haut, surface libre au repos z = 0, carène sous z = 0.
 """
 
 from __future__ import annotations
@@ -129,8 +130,9 @@ def make_free_surface(mesh: Mesh, nx: int = 40, ny: int = 16,
     lo, hi = mesh.bounds()
     L = hi[0] - lo[0]
     B = hi[1] - lo[1]
-    x0 = lo[0] - (0.5 * L if x_upstream is None else x_upstream)
-    x1 = hi[0] + (3.0 * L if x_downstream is None else x_downstream)
+    # x vers l'amont : le sillage (aval) est vers les x décroissants
+    x0 = lo[0] - (3.0 * L if x_downstream is None else x_downstream)
+    x1 = hi[0] + (0.5 * L if x_upstream is None else x_upstream)
     yh = 1.5 * B if y_half is None else y_half
     xs = np.linspace(x0, x1, nx + 1)
     xs = 0.5 * (xs[:-1] + xs[1:])
@@ -193,14 +195,14 @@ class Solution:
         c = self.hull.centroids()
         grad = self.disturbance_gradient(c)
         if linear:
-            return -2.0 * grad[:, 0] / self.speed
-        u = self.speed + grad[:, 0]
+            return 2.0 * grad[:, 0] / self.speed
+        u = -self.speed + grad[:, 0]
         return 1.0 - (u**2 + grad[:, 1]**2 + grad[:, 2]**2) / self.speed**2
 
     def free_surface_elevation(self) -> np.ndarray:
         """Élévation eta = -(U/g) dphi/dx aux centres des panneaux de surface libre."""
         grad = self.disturbance_gradient(self.fs.centers())
-        return -self.speed * grad[:, 0] / self.g
+        return self.speed * grad[:, 0] / self.g
 
     def wave_resistance(self) -> float:
         """Résistance de vague par intégration de la pression linéaire sur la carène."""
@@ -246,7 +248,7 @@ def solve(mesh: Mesh, speed: float, fs: FreeSurface | None = None,
     dGdn = np.where(np.isfinite(dGdn), dGdn, 0.0)
     A[:nh, :] = dGdn
     A[:nh, :nh][np.diag_indices(nh)] = -0.5
-    b[:nh] = -speed * n_hull_n[:, 0]
+    b[:nh] = speed * n_hull_n[:, 0]
 
     # --- lignes surface libre : k0 dphi/dz + d2phi/dx2 = 0 ---
     d, r = _pairwise(cf, src)

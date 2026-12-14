@@ -10,7 +10,7 @@ Méthode de **panneaux de Rankine** (sources de potentiel `1/(4πR)` à densité
 - **Surface libre** : maillage structuré de panneaux rectangulaires en `z = 0`, avec la condition de Kelvin linéarisée `k0·∂φ/∂z + ∂²φ/∂x² = 0` (`k0 = g/U²`), la dérivée seconde en `x` étant évaluée par différences finies sur la grille ;
 - **Résistance de vague** `Rw` par intégration de la pression linéaire sur la carène ; **frottement** `Rf` par la corrélation **ITTC-1957** ; résistance totale `Rt = Rw + (1+k)·Rf`.
 
-Conventions : `x` vers l'aval, `y` bâbord, `z` vers le haut, surface libre au repos `z = 0`, carène sous `z = 0`, écoulement uniforme `U` selon `+x`.
+Conventions : **`x` vers l'amont** (la proue est en `x > 0`, le navire avance vers +x, le sillage s'étend vers les x décroissants), **`y` vers bâbord**, **`z` vers le haut**, surface libre au repos `z = 0`, carène sous `z = 0` ; dans le référentiel du navire, l'écoulement uniforme est selon `-x`.
 
 ## Installation
 

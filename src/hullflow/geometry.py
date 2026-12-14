@@ -2,7 +2,7 @@
 
 Conventions
 -----------
-- Axe x vers l'aval (l'arrière du navire est en x > 0), axe y sur bâbord,
+- Axe x vers l'amont (la proue est en x > 0), axe y vers bâbord,
   axe z vers le haut, surface libre au repos en z = 0.
 - La partie mouillée de la carène est sous z = 0.
 """
