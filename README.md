@@ -34,9 +34,11 @@ python -m hullflow.cli run ma_carene.stl --froude 0.25 0.3 0.4 0.5 --nx-fs 100 -
 # ou vitesse imposée :  run carene.step --speed 9.4 --out resultats/
 ```
 
-Sorties dans le dossier `--out` : `resistance.csv`, `summary.json`, et un fichier
+Sorties dans le dossier `--out` : `resistance.csv`, `summary.json`, un fichier
 `resultats_FnXXX.vtk` par vitesse (visualisable dans ParaView : `Cp` sur la carène,
-`eta` élévation de vague sur la surface libre).
+`eta` élévation de vague sur la surface libre), et avec `--plot` (extra
+`pip install hullflow[plot]`) un **`surface_libre_FnXXX.png`** : carte des contours
+de `eta` vue de dessus + coupe longitudinale du sillage.
 
 ## Utilisation comme bibliothèque
 

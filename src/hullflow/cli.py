@@ -62,6 +62,10 @@ def _cmd_run(args) -> int:
                                form_factor=args.form_factor, length=L)
         tag = f"Fn{res.froude:.3f}"
         write_solution_vtk(sol, out / f"resultats_{tag}.vtk")
+        if args.plot:
+            from .plotting import plot_free_surface
+            plot_free_surface(sol, out / f"surface_libre_{tag}.png",
+                              title=f"Surface libre — Fn={res.froude:.3f}, U={res.speed:.2f} m/s")
         coeffs = res.coefficients(args.rho)
         row = {
             "speed_m_s": res.speed, "froude": res.froude,
@@ -113,6 +117,8 @@ def main(argv=None) -> int:
     p_run.add_argument("--rho", type=float, default=1025.0)
     p_run.add_argument("--nu", type=float, default=1.19e-6)
     p_run.add_argument("--form-factor", type=float, default=0.0)
+    p_run.add_argument("--plot", action="store_true",
+                       help="exporte aussi un PNG de la surface libre (nécessite matplotlib)")
     p_run.add_argument("--out", default="resultats")
     p_run.set_defaults(func=_cmd_run)
 
